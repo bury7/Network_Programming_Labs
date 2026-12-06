@@ -81,23 +81,3 @@ curl http://localhost:8000/health   # {"status":"ok"}
 docker pull ghcr.io/bury7/network_programming_labs:latest
 docker run --rm -p 8000:8000 ghcr.io/bury7/network_programming_labs:latest
 ```
-
-## Steps to finish on GitHub
-
-Run all commands from the repository root. Open the Actions tab after each push.
-
-1. **Green run.** `git push origin main`. Both jobs are green, the Job Summary has the coverage table, Packages shows the image with the `main`, `latest` and `sha-...` tags. If the package is private, make it public in Package settings, Danger Zone, Change visibility.
-2. **Red run, coverage.**
-   ```bash
-   git switch -c feature/stats
-   git apply lab_5/patches/stats-route.patch
-   git commit -am "feat(lab_5): add stats route"
-   git push -u origin feature/stats
-   ```
-   Open a pull request into `main`. Expected: `Run unit tests` is green, `Check coverage` is red with the annotation "Insufficient coverage" (78%), `docker` is skipped.
-3. **Fix.** Add the tests and push to the same branch: `git apply lab_5/patches/stats-tests.patch && git commit -am "test(lab_5): cover stats route" && git push`. The pull request turns green, the image is only built, not published.
-4. **Red run, test.** In `lab_5/tests/test_routes.py` change an expected value, for example `"hosts": 254` to `"hosts": 253` in `test_subnet_ok`, then `git commit -am "test(lab_5): break a test" && git push`. `Run unit tests` fails, the steps after it are skipped, the `test-reports` artifact is still uploaded. Revert with `git revert HEAD && git push` and merge the pull request.
-5. **Release.** `git switch main && git pull && git tag v1.0.0 && git push origin v1.0.0`. Packages now has the `1.0.0` tag.
-6. **Branch protection.** Settings, Rules (or Branches), add a rule for `main` and require the status check `Tests & coverage`.
-
-Links for the report: the repository, the three runs (green, red by coverage, red by test), the package page in GHCR with the `latest` and `1.0.0` tags.
