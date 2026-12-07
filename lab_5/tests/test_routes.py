@@ -86,3 +86,22 @@ def test_ip_bad_address(client: FlaskClient, query: str) -> None:
     assert resp.status_code == 400
     assert "address" in resp.get_json()["error"]
 
+
+def test_stats_no_values(client: FlaskClient) -> None:
+    resp = client.get("/api/stats")
+    assert resp.status_code == 400
+    assert "error" in resp.get_json()
+
+
+def test_stats_single_value(client: FlaskClient) -> None:
+    data = client.get("/api/stats?v=5").get_json()
+    assert data == {"count": 1, "mean": 5.0, "min": 5.0, "max": 5.0, "variance": 0.0}
+
+
+def test_stats_several_values(client: FlaskClient) -> None:
+    data = client.get("/api/stats?v=1&v=2&v=3&v=4").get_json()
+    assert data["count"] == 4
+    assert data["mean"] == 2.5
+    assert data["min"] == 1.0
+    assert data["max"] == 4.0
+    assert data["variance"] == pytest.approx(5 / 3)
