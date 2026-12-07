@@ -58,3 +58,16 @@ def ip_info() -> tuple[Response, int] | Response:
         is_loopback=ip.is_loopback,
         is_multicast=ip.is_multicast,
     )
+
+
+@bp.get("/api/stats")
+def stats() -> tuple[Response, int] | Response:
+    values = request.args.getlist("v", type=float)
+    if not values:
+        return jsonify(error="No values"), 400
+    mean = sum(values) / len(values)
+    if len(values) > 1:
+        var = sum((x - mean) ** 2 for x in values) / (len(values) - 1)
+    else:
+        var = 0.0
+    return jsonify(count=len(values), mean=mean, min=min(values), max=max(values), variance=var)
