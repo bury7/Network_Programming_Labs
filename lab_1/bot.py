@@ -54,7 +54,7 @@ class EchoBot:
                 CommandHandler("whisper", self.whisper),
                 CommandHandler("stop", self.stop),
                 CallbackQueryHandler(self.button_tap),
-                MessageHandler(~filters.COMMAND, self.echo),
+                MessageHandler(~filters.COMMAND & ~filters.StatusUpdate.ALL, self.echo),
             ]
         )
         return application
