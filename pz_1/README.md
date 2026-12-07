@@ -1,5 +1,7 @@
 # Practical work 1. Unit testing with pytest
 
+[![CI](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml/badge.svg)](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml) [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/bury7/Network_Programming_Labs/badges/pz_1.json&label=coverage)](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml)
+
 Unit tests with `pytest` and `pytest-cov` for the socket clients and servers from [Lab 4](../lab_4).
 
 ## Goal

@@ -1,6 +1,6 @@
 # Lab 5. Continuous Integration with GitHub Actions
 
-[![CI](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml/badge.svg)](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml)
+[![CI](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml/badge.svg)](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml) [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/bury7/Network_Programming_Labs/badges/lab_5.json&label=coverage)](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml)
 
 Image: [ghcr.io/bury7/network_programming_labs](https://github.com/bury7/Network_Programming_Labs/pkgs/container/network_programming_labs)
 
@@ -86,6 +86,12 @@ curl http://localhost:8000/health   # {"status":"ok"}
 ### The workflow
 
 [ci.yml](../.github/workflows/ci.yml) lives in the repository root, so a push to `main` runs it only for changes in `lab_5/` and in `ci.yml`. Pull requests always run it, because `main` requires the `Tests & coverage` check. GitHub does not evaluate path filters for tag pushes, so `v*` tags always run it.
+
+Besides the two jobs from the task, the workflow has two more:
+- `labs-tests` runs the tests of Lab 3 and Practical work 1 from the root project;
+- `badges` (only on `main`) writes the coverage of Lab 3, Practical work 1 and Lab 5 as shields.io JSON to the `badges` branch, so the README badges update without commits to `main`.
+
+On pull requests, [pytest-coverage-comment](https://github.com/marketplace/actions/pytest-coverage-comment) posts a coverage table for every project as a comment.
 
 - job `test` (`Tests & coverage`), working directory `lab_5`: checkout, Python 3.13 with pip cache, `pytest` with coverage and `junit.xml`, then `coverage report --format=total` is compared with `COVERAGE_MIN: 90`; below it, `::error title=Insufficient coverage::` creates the annotation and the step exits with `1`. The coverage table goes to `$GITHUB_STEP_SUMMARY`, and both reports are uploaded as the `test-reports` artifact even when a step fails (`if: always()`);
 - job `docker` (`Build & push image`), `needs: test`: `docker/metadata-action` builds the tags, Buildx builds the image from `lab_5` with the `type=gha` cache, and `docker/login-action` with `GITHUB_TOKEN` and `docker/build-push-action` push it only when the event is not a pull request. Only this job gets `packages: write`.

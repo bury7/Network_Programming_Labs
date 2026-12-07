@@ -6,7 +6,12 @@ on:
     branches: [main]
     tags: ["v*"]
     paths:
+      - "lab_3/**"
+      - "lab_4/**"
       - "lab_5/**"
+      - "pz_1/**"
+      - "pyproject.toml"
+      - "uv.lock"
       - ".github/workflows/ci.yml"
   # No path filter here: main requires the "Tests & coverage" check, so every pull request must run it
   pull_request:
@@ -28,6 +33,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pull-requests: write # coverage comment on pull requests
+    outputs:
+      coverage: ${{ steps.coverage.outputs.coverage }}
+      color: ${{ steps.coverage.outputs.color }}
     defaults:
       run:
         working-directory: lab_5
@@ -52,6 +61,17 @@ jobs:
           pytest --cov --cov-report=term-missing --cov-report=xml \
                  --junitxml=reports/junit.xml
 
+      - name: Coverage comment
+        id: coverage
+        if: ${{ !cancelled() && hashFiles('lab_5/coverage.xml') != '' }}
+        uses: MishaKav/pytest-coverage-comment@v1
+        with:
+          pytest-xml-coverage-path: lab_5/coverage.xml
+          junitxml-path: lab_5/reports/junit.xml
+          coverage-path-prefix: lab_5/app/
+          title: Lab 5 coverage
+          unique-id-for-comment: lab-5
+
       - name: Check coverage >= ${{ env.COVERAGE_MIN }}%
         run: |
           TOTAL=$(coverage report --format=total)
@@ -75,6 +95,89 @@ jobs:
           path: |
             lab_5/coverage.xml
             lab_5/reports/junit.xml
+
+  # ---------------------------------------------------------------
+  # Tests of Lab 3 and Practical work 1 (the root uv project)
+  # ---------------------------------------------------------------
+  labs-tests:
+    name: Lab 3 and practical work 1 tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # coverage comments on pull requests
+    outputs:
+      lab3-coverage: ${{ steps.lab3.outputs.coverage }}
+      lab3-color: ${{ steps.lab3.outputs.color }}
+      pz1-coverage: ${{ steps.pz1.outputs.coverage }}
+      pz1-color: ${{ steps.pz1.outputs.color }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lab 3 tests
+        run: |
+          uv run pytest lab_3/tests --cov=lab_3.app --cov=lab_3.storage --cov-report=term-missing \
+                 --junitxml=lab3-junit.xml | tee lab3-coverage.txt
+
+      - name: Lab 3 coverage comment
+        id: lab3
+        uses: MishaKav/pytest-coverage-comment@v1
+        with:
+          pytest-coverage-path: lab3-coverage.txt
+          junitxml-path: lab3-junit.xml
+          title: Lab 3 coverage
+          unique-id-for-comment: lab-3
+
+      - name: Practical work 1 tests
+        run: |
+          uv run pytest pz_1 --cov=lab_4 --cov-report=term-missing \
+                 --junitxml=pz1-junit.xml | tee pz1-coverage.txt
+
+      - name: Practical work 1 coverage comment
+        id: pz1
+        uses: MishaKav/pytest-coverage-comment@v1
+        with:
+          pytest-coverage-path: pz1-coverage.txt
+          junitxml-path: pz1-junit.xml
+          title: Practical work 1 coverage
+          unique-id-for-comment: pz-1
+
+  # ---------------------------------------------------------------
+  # Coverage badges: JSON for shields.io on the badges branch, so main gets no bot commits
+  # ---------------------------------------------------------------
+  badges:
+    name: Coverage badges
+    needs: [test, labs-tests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Write the badges to the badges branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LAB5: ${{ needs.test.outputs.coverage }} ${{ needs.test.outputs.color }}
+          LAB3: ${{ needs.labs-tests.outputs.lab3-coverage }} ${{ needs.labs-tests.outputs.lab3-color }}
+          PZ1: ${{ needs.labs-tests.outputs.pz1-coverage }} ${{ needs.labs-tests.outputs.pz1-color }}
+        run: |
+          git init -q badges && cd badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for entry in "lab_5:$LAB5" "lab_3:$LAB3" "pz_1:$PZ1"; do
+            read -r percent color <<< "${entry#*:}"
+            printf '{"schemaVersion":1,"label":"coverage","message":"%s","color":"%s"}\n' \
+              "$percent" "$color" > "${entry%%:*}.json"
+          done
+          git add . && git commit -qm "Update coverage badges"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:badges
 
   # ---------------------------------------------------------------
   # 2. Docker image build and publish to GHCR
