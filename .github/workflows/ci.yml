@@ -8,11 +8,9 @@ on:
     paths:
       - "lab_5/**"
       - ".github/workflows/ci.yml"
+  # No path filter here: main requires the "Tests & coverage" check, so every pull request must run it
   pull_request:
     branches: [main]
-    paths:
-      - "lab_5/**"
-      - ".github/workflows/ci.yml"
   workflow_dispatch:
 
 env:
