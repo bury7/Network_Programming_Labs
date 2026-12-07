@@ -10,7 +10,7 @@ Laboratory works for the Network Programming course: HTTP clients and public API
 | [Lab 2](lab_2) | HTTP server | Flask, SQLite | Servers that answer by URL parameters and the `Content-Type` header, return live NBU rates and store POST data in a file and SQLite |
 | [Lab 3](lab_3) | REST API design | Flask, SQLite, Postman, `requests` | A product catalog API with HTTP Basic authentication, users and products stored in dictionaries, JSON files or SQLite, a Postman collection, a command-line client and tests |
 | [Lab 4](lab_4) | Socket API | `socket` | TCP echo server and client, a server that serves clients one after another, text file transfer |
-| [Practical work 1](pz_1) | Unit testing | pytest, pytest-cov | 56 tests for the Lab 4 package with 100% coverage and an HTML report |
+| [Practical work 1](pz_1) | Unit testing | pytest, pytest-cov | 59 tests for the Lab 4 package with 100% coverage and an HTML report |
 | [Lab 5](lab_5) | Continuous Integration | GitHub Actions, Docker, GHCR, pytest-cov | A Flask API tested on every change, with a 90% coverage gate and an image published to GHCR |
 
 Each lab folder has its own README with the goal, the tasks, the project structure, the progress of the work and the outputs.

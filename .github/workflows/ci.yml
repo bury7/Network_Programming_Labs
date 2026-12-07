@@ -123,6 +123,12 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
+      - name: Lint and type check
+        run: |
+          uv run ruff format --check .
+          uv run ruff check .
+          uv run ty check
+
       - name: Lab 3 tests
         run: |
           uv run pytest lab_3/tests --cov=lab_3.app --cov=lab_3.storage --cov-report=term-missing \
