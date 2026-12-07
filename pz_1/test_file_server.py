@@ -95,6 +95,17 @@ def test_receive_file_rejects_binary_file(server: FileServer, upload_dir: Path) 
     assert not upload_dir.exists()
 
 
+def test_receive_file_reports_a_failed_save(server: FileServer, upload_dir: Path) -> None:
+    upload_dir.write_text("a file where the directory should be")
+    assert receive(server, upload_request("a.txt", b"hi")) == "ERROR cannot save the file on the server"
+
+
+def test_receive_file_reports_a_save_into_a_read_only_place(tmp_path: Path) -> None:
+    blocked = FileServer("127.0.0.1", 0, tmp_path / "file.txt" / "received")
+    (tmp_path / "file.txt").write_text("not a directory")
+    assert receive(blocked, upload_request("a.txt", b"hi")) == "ERROR cannot save the file on the server"
+
+
 def test_handle_replies_ok_and_logs(server: FileServer, capsys: pytest.CaptureFixture[str]) -> None:
     server_side, client_side = connect(upload_request("notes.txt", b"hello"))
     server.handle_client(server_side, CLIENT_ADDRESS)

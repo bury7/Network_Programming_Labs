@@ -3,10 +3,11 @@ import socket
 import sys
 
 from lab_4.echo_server import BUFFER_SIZE, HOST, PORT
+from lab_4.tcp_server import CLIENT_TIMEOUT
 
 
 def echo(message: str, host: str = HOST, port: int = PORT) -> str:
-    with socket.create_connection((host, port)) as client:
+    with socket.create_connection((host, port), timeout=CLIENT_TIMEOUT) as client:
         client.sendall(message.encode())
         client.shutdown(socket.SHUT_WR)
         return b"".join(iter(lambda: client.recv(BUFFER_SIZE), b"")).decode()

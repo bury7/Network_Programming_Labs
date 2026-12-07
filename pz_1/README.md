@@ -21,10 +21,10 @@ Learn to write unit tests with `pytest`, measure test coverage with `pytest-cov`
 
 | File | Module under test | Tests | What is checked |
 |---|---|---|---|
-| [test_tcp_server.py](test_tcp_server.py) | `tcp_server` (`TcpServer`) | 10 | Abstract base, settings, timeouts, closing connections, serving in order, surviving errors, Ctrl+C |
+| [test_tcp_server.py](test_tcp_server.py) | `tcp_server` (`TcpServer`) | 11 | Abstract base, settings, timeouts, closing connections, serving in order, surviving connection and unexpected errors, Ctrl+C |
 | [test_echo_server.py](test_echo_server.py) | `echo_server` (`EchoServer.handle`) | 4 | Echoes text, messages longer than the buffer, empty messages, log line |
 | [test_echo_client.py](test_echo_client.py) | `echo_client` | 8 | `echo` reply and refused connection, `parse_args` defaults and options, `main` output and errors |
-| [test_file_server.py](test_file_server.py) | `file_server` (`FileServer`) | 23 | `is_text`, settings, saved files, path stripping, invalid names and sizes, truncated and binary files, replies, `run` |
+| [test_file_server.py](test_file_server.py) | `file_server` (`FileServer`) | 25 | `is_text`, settings, saved files, path stripping, invalid names and sizes, truncated and binary files, failed saves, replies, `run` |
 | [test_file_client.py](test_file_client.py) | `file_client` | 11 | `send_file` upload and error reply, `parse_args`, `main` for success, rejected, missing, too large and unreachable cases |
 | [helpers.py](helpers.py) | — | — | Shared socket helpers |
 | [evidence/coverage.txt](evidence/coverage.txt) | — | — | Output of the test run with the coverage report |
@@ -47,19 +47,19 @@ uv sync
 uv run pytest --cov=lab_4
 ```
 
-The run fails if coverage drops below 85%. All 56 tests pass, and coverage of the whole `lab_4` package is 100% (lines and branches). From [coverage.txt](evidence/coverage.txt):
+The run fails if coverage drops below 85%. All 59 tests pass, and coverage of the whole `lab_4` package is 100% (lines and branches). From [coverage.txt](evidence/coverage.txt):
 
 ```text
 Name                   Stmts   Miss Branch BrPart  Cover   Missing
 ------------------------------------------------------------------
 lab_4/__init__.py          0      0      0      0   100%
-lab_4/echo_client.py      25      0      0      0   100%
+lab_4/echo_client.py      26      0      0      0   100%
 lab_4/echo_server.py      11      0      2      0   100%
-lab_4/file_client.py      35      0      8      0   100%
-lab_4/file_server.py      43      0      8      0   100%
-lab_4/tcp_server.py       28      0      0      0   100%
+lab_4/file_client.py      36      0      8      0   100%
+lab_4/file_server.py      46      0      8      0   100%
+lab_4/tcp_server.py       30      0      0      0   100%
 ------------------------------------------------------------------
-TOTAL                    142      0     18      0   100%
+TOTAL                    149      0     18      0   100%
 Coverage HTML written to dir htmlcov
 Required test coverage of 85.0% reached. Total coverage: 100.00%
 ```

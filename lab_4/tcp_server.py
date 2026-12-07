@@ -29,6 +29,8 @@ class TcpServer(ABC):
                 self.handle_client(connection, address)
             except OSError as error:
                 print(f"{address[0]}:{address[1]} connection error: {error}")
+            except Exception as error:  # noqa: BLE001 - one broken client must not stop the server
+                print(f"{address[0]}:{address[1]} unexpected error: {error!r}")
 
     def run(self) -> None:
         with socket.create_server((self.host, self.port)) as listener:

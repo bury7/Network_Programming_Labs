@@ -16,8 +16,12 @@ class GreetingServer(TcpServer):
 
     def handle(self, connection: socket.socket, address: Address) -> None:
         self.timeouts.append(connection.gettimeout())
-        if connection.recv(1) == b"!":
+        data = connection.recv(1)
+        if data == b"!":
             raise ConnectionResetError
+        if data == b"?":
+            message = "unexpected"
+            raise ValueError(message)
         connection.sendall(f"hello {address[0]}".encode())
 
 
@@ -66,6 +70,15 @@ def test_serve_forever_logs_errors_and_keeps_serving(capsys: pytest.CaptureFixtu
     with broken_client, pytest.raises(KeyboardInterrupt):
         GreetingServer().serve_forever(fake_listener((broken_server, CLIENT_ADDRESS), (good_server, CLIENT_ADDRESS)))
     assert capsys.readouterr().out == "127.0.0.1:54321 connection error: \n"
+    assert read_all(good_client) == "hello 127.0.0.1"
+
+
+def test_serve_forever_survives_unexpected_errors(capsys: pytest.CaptureFixture[str]) -> None:
+    broken_server, broken_client = connect(b"?")
+    good_server, good_client = connect(b"a")
+    with broken_client, pytest.raises(KeyboardInterrupt):
+        GreetingServer().serve_forever(fake_listener((broken_server, CLIENT_ADDRESS), (good_server, CLIENT_ADDRESS)))
+    assert capsys.readouterr().out == "127.0.0.1:54321 unexpected error: ValueError('unexpected')\n"
     assert read_all(good_client) == "hello 127.0.0.1"
 
 

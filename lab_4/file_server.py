@@ -46,8 +46,11 @@ class FileServer(TcpServer):
         if not is_text(data):
             return "ERROR file is not UTF-8 text"
 
-        self.upload_dir.mkdir(parents=True, exist_ok=True)
-        (self.upload_dir / name).write_bytes(data)
+        try:
+            self.upload_dir.mkdir(parents=True, exist_ok=True)
+            (self.upload_dir / name).write_bytes(data)
+        except OSError:
+            return "ERROR cannot save the file on the server"
         return f"OK {name}"
 
     def run(self) -> None:

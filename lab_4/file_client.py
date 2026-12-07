@@ -4,11 +4,12 @@ import sys
 from pathlib import Path
 
 from lab_4.file_server import HOST, MAX_FILE_SIZE, PORT
+from lab_4.tcp_server import CLIENT_TIMEOUT
 
 
 def send_file(path: Path, host: str = HOST, port: int = PORT) -> str:
     data = path.read_bytes()
-    with socket.create_connection((host, port)) as client:
+    with socket.create_connection((host, port), timeout=CLIENT_TIMEOUT) as client:
         client.sendall(f"{path.name}\n{len(data)}\n".encode() + data)
         client.shutdown(socket.SHUT_WR)
         with client.makefile("r", encoding="utf-8") as stream:
