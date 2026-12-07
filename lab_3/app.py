@@ -1,5 +1,7 @@
 import json
+import os
 from contextlib import closing
+from functools import cache
 from pathlib import Path
 lazy import sqlite3
 
@@ -9,19 +11,70 @@ from werkzeug.datastructures import WWWAuthenticate
 from werkzeug.exceptions import HTTPException
 lazy from flask.typing import ResponseReturnValue
 
-from lab_3.storage import Catalog, NewItem, UserStore, connect
+from lab_3.storage import (
+    Catalog,
+    FileCatalog,
+    FileUserStore,
+    Items,
+    MemoryCatalog,
+    MemoryUserStore,
+    NewItem,
+    Users,
+    UserStore,
+    connect,
+)
 
-DATABASE = Path(__file__).with_name("catalog.db")
+DATA_DIR = Path(__file__).parent
+DATABASE = DATA_DIR / "catalog.db"
+USERS_FILE = DATA_DIR / "users.json"
+CATALOG_FILE = DATA_DIR / "catalog.json"
+STORAGES = ("memory", "file", "sqlite")
 MAX_PRICE = 1_000_000_000
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
+app.config["STORAGE"] = os.getenv("CATALOG_STORAGE", "sqlite")
+if app.config["STORAGE"] not in STORAGES:
+    message = f"CATALOG_STORAGE must be one of: {', '.join(STORAGES)}"
+    raise SystemExit(message)
+
+# The dictionary users are taken from the environment, so no password is written in the code.
+memory_users = MemoryUserStore()
+if os.getenv("CATALOG_USERNAME") and os.getenv("CATALOG_PASSWORD"):
+    memory_users.save(os.environ["CATALOG_USERNAME"], os.environ["CATALOG_PASSWORD"])
+memory_catalog = MemoryCatalog()
+
+
+@cache
+def file_catalog() -> FileCatalog:
+    return FileCatalog(CATALOG_FILE)
 
 
 def get_db() -> sqlite3.Connection:
     if "db" not in g:
         g.db = connect(DATABASE)
     return g.db
+
+
+def get_users() -> Users:
+    match app.config["STORAGE"]:
+        case "memory":
+            return memory_users
+        case "file":
+            # Read on every request, so users added with add-user work without a restart.
+            return FileUserStore(USERS_FILE)
+        case _:
+            return UserStore(get_db())
+
+
+def get_catalog() -> Items:
+    match app.config["STORAGE"]:
+        case "memory":
+            return memory_catalog
+        case "file":
+            return file_catalog()
+        case _:
+            return Catalog(get_db())
 
 
 @app.teardown_appcontext
@@ -42,7 +95,7 @@ def handle_http_error(error: HTTPException) -> ResponseReturnValue:
 @app.before_request
 def authenticate() -> None:
     auth = request.authorization
-    users = UserStore(get_db())
+    users = get_users()
     if auth is None or auth.type != "basic" or not users.verify(auth.username or "", auth.password or ""):
         abort(
             401,
@@ -66,12 +119,12 @@ def parse_item(data: object) -> NewItem:
 
 @app.get("/items")
 def list_items() -> ResponseReturnValue:
-    return jsonify(Catalog(get_db()).list_items())
+    return jsonify(get_catalog().list_items())
 
 
 @app.post("/items")
 def create_item() -> ResponseReturnValue:
-    item = Catalog(get_db()).add_item(parse_item(request.get_json(silent=True)))
+    item = get_catalog().add_item(parse_item(request.get_json(silent=True)))
     return jsonify(item), 201, {"Location": url_for("get_item", item_id=item["id"])}
 
 
@@ -80,18 +133,18 @@ def replace_items() -> ResponseReturnValue:
     data = request.get_json(silent=True)
     if not isinstance(data, list):
         abort(400, "Expected a JSON array of items")
-    return jsonify(Catalog(get_db()).replace_items([parse_item(entry) for entry in data]))
+    return jsonify(get_catalog().replace_items([parse_item(entry) for entry in data]))
 
 
 @app.delete("/items")
 def delete_items() -> ResponseReturnValue:
-    Catalog(get_db()).clear()
+    get_catalog().clear()
     return "", 204
 
 
 @app.get("/items/<int:item_id>")
 def get_item(item_id: int) -> ResponseReturnValue:
-    item = Catalog(get_db()).get_item(item_id)
+    item = get_catalog().get_item(item_id)
     if item is None:
         abort(404, f"Item {item_id} not found")
     return jsonify(item)
@@ -99,7 +152,7 @@ def get_item(item_id: int) -> ResponseReturnValue:
 
 @app.put("/items/<int:item_id>")
 def update_item(item_id: int) -> ResponseReturnValue:
-    item = Catalog(get_db()).update_item(item_id, parse_item(request.get_json(silent=True)))
+    item = get_catalog().update_item(item_id, parse_item(request.get_json(silent=True)))
     if item is None:
         abort(404, f"Item {item_id} not found")
     return jsonify(item)
@@ -107,7 +160,7 @@ def update_item(item_id: int) -> ResponseReturnValue:
 
 @app.delete("/items/<int:item_id>")
 def delete_item(item_id: int) -> ResponseReturnValue:
-    if not Catalog(get_db()).delete_item(item_id):
+    if not get_catalog().delete_item(item_id):
         abort(404, f"Item {item_id} not found")
     return "", 204
 
@@ -116,10 +169,17 @@ def delete_item(item_id: int) -> ResponseReturnValue:
 @click.argument("username")
 @click.password_option()
 def add_user(username: str, password: str) -> None:
-    """Create a user or change the password of an existing one."""
-    with closing(connect(DATABASE)) as connection:
-        UserStore(connection).save(username, password)
-    click.echo(f"User {username} saved.")
+    """Create a user or change the password of an existing one (file or sqlite storage)."""
+    match app.config["STORAGE"]:
+        case "file":
+            FileUserStore(USERS_FILE).save(username, password)
+        case "sqlite":
+            with closing(connect(DATABASE)) as connection:
+                UserStore(connection).save(username, password)
+        case _:
+            message = "Dictionary users come from CATALOG_USERNAME and CATALOG_PASSWORD"
+            raise click.ClickException(message)
+    click.echo(f"User {username} saved to the {app.config['STORAGE']} storage.")
 
 
 if __name__ == "__main__":

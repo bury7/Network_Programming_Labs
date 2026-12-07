@@ -229,3 +229,8 @@ __marimo__/
 lab_2/messages.txt
 lab_4/received/
 lab_5/reports/
+
+# Lab 3 file storage
+lab_3/users.json
+lab_3/catalog.json
+lab_3/*.tmp
