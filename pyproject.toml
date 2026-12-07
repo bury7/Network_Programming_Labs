@@ -1,5 +1,5 @@
 [project]
-authors     = [{name = "Artem Nizhyvenko", email = "artem_nizhyvenko@proton.me"}]
+authors     = [{name = "Artem Nizhyvenko"}]
 description = "University network programming labs"
 name        = "Network_Programming_Labs"
 readme      = "README.md"
