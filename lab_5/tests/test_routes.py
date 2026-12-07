@@ -40,7 +40,7 @@ def test_subnet_ok(client: FlaskClient) -> None:
 def test_subnet_host_bits_are_ignored(client: FlaskClient) -> None:
     data = client.get("/api/subnet?cidr=10.1.2.3/30").get_json()
     assert data["network"] == "10.1.2.0"
-    assert data["hosts"] == 3
+    assert data["hosts"] == 2
 
 
 @pytest.mark.parametrize(
