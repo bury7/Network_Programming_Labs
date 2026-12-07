@@ -71,6 +71,7 @@ jobs:
           coverage-path-prefix: lab_5/app/
           title: Lab 5 coverage
           unique-id-for-comment: lab-5
+          hide-comment: ${{ github.event_name != 'pull_request' }} # outputs only outside pull requests
 
       - name: Check coverage >= ${{ env.COVERAGE_MIN }}%
         run: |
@@ -135,6 +136,7 @@ jobs:
           junitxml-path: lab3-junit.xml
           title: Lab 3 coverage
           unique-id-for-comment: lab-3
+          hide-comment: ${{ github.event_name != 'pull_request' }} # outputs only outside pull requests
 
       - name: Practical work 1 tests
         run: |
@@ -149,6 +151,7 @@ jobs:
           junitxml-path: pz1-junit.xml
           title: Practical work 1 coverage
           unique-id-for-comment: pz-1
+          hide-comment: ${{ github.event_name != 'pull_request' }} # outputs only outside pull requests
 
   # ---------------------------------------------------------------
   # Coverage badges: JSON for shields.io on the badges branch, so main gets no bot commits
