@@ -93,3 +93,7 @@ uv run python -m lab_3.client get 1
 uv run python -m lab_3.client update 1 T-shirt 399.99 white
 uv run python -m lab_3.client delete 1
 ```
+
+## Evidence
+
+[evidence/run-output.txt](evidence/run-output.txt) has the Postman collection run with Newman (the Postman command-line runner): 10 requests, 18 assertions, 0 failed. It also has the client adding, listing, reading, updating and deleting a product against the same server, and the `404` answer for the deleted product.

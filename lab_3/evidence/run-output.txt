@@ -1,0 +1,100 @@
+$ npx newman run lab_3/catalog.postman_collection.json --env-var username=<user> --env-var password=<password>
+newman
+
+Product catalog
+
+→ List items
+  GET http://127.0.0.1:8000/items [200 OK, 167B, 85ms]
+  ✓  Status code is 200
+  ✓  Response is a list
+
+→ Create item
+  POST http://127.0.0.1:8000/items [201 CREATED, 247B, 86ms]
+  ✓  Status code is 201
+  ✓  Item is created
+  ✓  Location header points to the item
+
+→ Get item
+  GET http://127.0.0.1:8000/items/4 [200 OK, 222B, 68ms]
+  ✓  Status code is 200
+  ✓  Item ID matches
+
+→ Update item
+  PUT http://127.0.0.1:8000/items/4 [200 OK, 222B, 84ms]
+  ✓  Status code is 200
+  ✓  Item is updated
+
+→ Create invalid item
+  POST http://127.0.0.1:8000/items [400 BAD REQUEST, 230B, 68ms]
+  ✓  Status code is 400
+  ✓  Error is returned
+
+→ Delete item
+  DELETE http://127.0.0.1:8000/items/4 [204 NO CONTENT, 161B, 84ms]
+  ✓  Status code is 204
+
+→ Get deleted item
+  GET http://127.0.0.1:8000/items/4 [404 NOT FOUND, 201B, 66ms]
+  ✓  Status code is 404
+
+→ Replace catalog
+  PUT http://127.0.0.1:8000/items [200 OK, 275B, 85ms]
+  ✓  Status code is 200
+  ✓  Catalog has 2 items
+
+→ Delete all items
+  DELETE http://127.0.0.1:8000/items [204 NO CONTENT, 161B, 75ms]
+  ✓  Status code is 204
+
+→ List items without credentials
+  GET http://127.0.0.1:8000/items [401 UNAUTHORIZED, 267B, 3ms]
+  ✓  Status code is 401
+  ✓  Basic auth is requested
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               10 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               10 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               18 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 842ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 421B (approx)                            │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 70ms [min: 3ms, max: 86ms, s.d.: 23ms] │
+└───────────────────────────────────────────────────────────────┘
+
+Client (lab_3/client.py) against the same server:
+
+$ uv run python -m lab_3.client list
+Catalog is empty.
+
+$ uv run python -m lab_3.client add T-shirt 499.99 black
+  ID  Name                          Price  Color
+   7  T-shirt                      499.99  black
+
+$ uv run python -m lab_3.client list
+  ID  Name                          Price  Color
+   7  T-shirt                      499.99  black
+
+$ uv run python -m lab_3.client get 7
+  ID  Name                          Price  Color
+   7  T-shirt                      499.99  black
+
+$ uv run python -m lab_3.client update 7 T-shirt 399.99 white
+  ID  Name                          Price  Color
+   7  T-shirt                      399.99  white
+
+$ uv run python -m lab_3.client delete 7
+Item 7 deleted.
+
+$ uv run python -m lab_3.client get 7
+Error 404: Item 7 not found
+
