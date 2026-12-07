@@ -1,0 +1,63 @@
+### Tasks 1-2: Hello World
+Server: uv run python -m lab_2.hello
+
+$ curl -s http://127.0.0.1:8000/
+Hello World!
+
+### Tasks 3-4: static rate, query parameters and headers
+Server: uv run python -m lab_2.currency_static
+
+$ curl -s "http://127.0.0.1:8000/currency?today&key=value"
+USD - 41,5
+
+$ curl -s "http://127.0.0.1:8000/currency?today&currency=EUR"
+EUR - 48,2
+
+$ curl -s -H "Content-Type: application/json" "http://127.0.0.1:8000/currency?today"
+{"currency":"USD","rate":41.5}
+
+$ curl -s -H "Content-Type: application/xml" "http://127.0.0.1:8000/currency?today"
+<?xml version='1.0' encoding='utf-8'?>
+<exchange_rate><currency>USD</currency><rate>41.5</rate></exchange_rate>
+
+### Task 5: live NBU rate
+Server: uv run python -m lab_2.currency_nbu
+
+$ curl -s "http://127.0.0.1:8000/currency?today"
+USD - 45,1116
+
+$ curl -s -H "Content-Type: application/json" "http://127.0.0.1:8000/currency?yesterday"
+{"currency":"USD","rate":45.3078}
+
+$ curl -s -H "Content-Type: application/xml" "http://127.0.0.1:8000/currency?yesterday"
+<?xml version='1.0' encoding='utf-8'?>
+<exchange_rate><currency>USD</currency><rate>45.3078</rate></exchange_rate>
+
+$ curl -s -w " (HTTP %{http_code})" "http://127.0.0.1:8000/currency"
+<!doctype html>
+<html lang=en>
+<title>400 Bad Request</title>
+<h1>Bad Request</h1>
+<p>Pass exactly one parameter: today or yesterday</p>
+ (HTTP 400)
+
+### Task 6: POST and storage
+Server: uv run python -m lab_2.messages
+
+$ curl -s --data "Hello, server!" http://127.0.0.1:8000/messages
+{"id":1,"text":"Hello, server!"}
+
+$ curl -s -w " (HTTP %{http_code})" -X POST http://127.0.0.1:8000/messages
+<!doctype html>
+<html lang=en>
+<title>400 Bad Request</title>
+<h1>Bad Request</h1>
+<p>Message text is empty</p>
+ (HTTP 400)
+
+$ tail -1 lab_2/messages.txt
+Hello, server!
+
+$ sqlite3 lab_2/messages.db 'SELECT * FROM messages ORDER BY id DESC LIMIT 1;'
+1|Hello, server!|2026-12-07 10:18:37
+

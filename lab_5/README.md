@@ -1,5 +1,7 @@
 # Task for Lab 5
 
+[![CI](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml/badge.svg)](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml)
+
 CI with GitHub Actions.
 
 Build a CI pipeline in GitHub Actions for a web application. On every push to the repository the pipeline runs the tests, rejects code with coverage below 90% and publishes a Docker image to a registry.

@@ -62,7 +62,7 @@ Run every command from the repository root. Install the dependencies once and cr
 
 ```bash
 uv sync
-cp .env.example .env
+cp -n .env.example .env
 ```
 
 1. Create a user. The command asks for the password twice; running it again for the same user changes the password.

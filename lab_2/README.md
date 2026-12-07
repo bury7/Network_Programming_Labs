@@ -95,3 +95,7 @@ The text is appended to `lab_2/messages.txt` and inserted into the `messages` ta
 uv run python -m lab_2.messages
 curl --data "Hello, server!" http://127.0.0.1:8000/messages
 ```
+
+## Evidence
+
+[evidence/run-output.txt](evidence/run-output.txt) has every server with the curl requests and their answers: Hello World, the static rate as text, JSON and XML, the live NBU rate for today and yesterday, the `400` answer without a parameter, the stored POST message with its row in SQLite and the `400` answer for an empty body.

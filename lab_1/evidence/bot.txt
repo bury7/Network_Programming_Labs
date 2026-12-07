@@ -1,0 +1,42 @@
+Chat with @network_labs_bot while `uv run python -m lab_1.bot` was running
+
+[12/7/26 12:09 PM] bury: /start
+[12/7/26 12:09 PM] Network Labs Bot: Send me any message and I will repeat it.
+
+/start - Start the bot
+/help - Show the available commands
+/menu - Show a menu with inline buttons
+/scream - Repeat your messages in upper case
+/whisper - Repeat your messages unchanged
+/stop - Stop repeating your messages until /start
+[12/7/26 12:09 PM] bury: hello
+[12/7/26 12:09 PM] Network Labs Bot: hello
+[12/7/26 12:09 PM] bury: /help
+[12/7/26 12:09 PM] Network Labs Bot: Send me any message and I will repeat it.
+
+/start - Start the bot
+/help - Show the available commands
+/menu - Show a menu with inline buttons
+/scream - Repeat your messages in upper case
+/whisper - Repeat your messages unchanged
+/stop - Stop repeating your messages until /start
+[12/7/26 12:09 PM] bury: /menu
+[12/7/26 12:09 PM] Network Labs Bot: Menu 1
+
+A beautiful menu with a shiny inline button.
+[12/7/26 12:10 PM] bury: /scream
+[12/7/26 12:10 PM] Network Labs Bot: SCREAM MODE ON. SEND ME SOMETHING!
+[12/7/26 12:10 PM] bury: hello
+[12/7/26 12:10 PM] Network Labs Bot: HELLO
+[12/7/26 12:10 PM] bury: /whisper
+[12/7/26 12:10 PM] Network Labs Bot: whisper mode on, I will repeat messages as they are
+[12/7/26 12:10 PM] bury: hello
+[12/7/26 12:10 PM] Network Labs Bot: hello
+[12/7/26 12:10 PM] bury: /stop
+[12/7/26 12:10 PM] Network Labs Bot: Stopped. I will not repeat your messages until you send /start.
+
+Bot console log for the same messages:
+
+2026-12-07 12:09:51,720 INFO __main__: bury wrote hello
+2026-12-07 12:10:07,792 INFO __main__: bury wrote hello
+2026-12-07 12:10:11,724 INFO __main__: bury wrote hello

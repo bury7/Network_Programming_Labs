@@ -1,5 +1,7 @@
 # Network_Programming_Labs
 
+[![CI](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml/badge.svg)](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml)
+
 This is a repository where you can find laboratory work I did as part of a network programming course at the university.
 
 ## Labs

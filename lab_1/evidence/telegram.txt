@@ -1,0 +1,7 @@
+$ uv run python -m lab_1.telegram_client participants @network_labs_test_123
+ID             Username                         Name
+9208582644     @network_labs_bot                Network Labs Bot
+<hidden>       -                                bury
+
+$ uv run python -m lab_1.telegram_client send @network_labs_test_123 "Hello from Telethon"
+Message 5 sent to @network_labs_test_123.

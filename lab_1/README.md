@@ -35,7 +35,7 @@ Run every command from the repository root. Install the dependencies once and cr
 
 ```bash
 uv sync
-cp .env.example .env
+cp -n .env.example .env
 ```
 
 ### Task 1 — Postman
@@ -95,3 +95,12 @@ stop - Stop repeating your messages until /start
 | `/whisper` | Repeats messages unchanged again.                                 |
 | `/stop`    | Stops repeating messages in this chat until `/start`.             |
 | any text   | Repeated back to you.                                             |
+
+## Evidence
+
+| File | Task | Contents |
+|---|---|---|
+| [evidence/postman.txt](evidence/postman.txt) | 1 | Postman response with the USD rates for 01.12–07.12.2026 |
+| [evidence/rates.txt](evidence/rates.txt) | 2 | `lab_1.rates USD EUR` output |
+| [evidence/telegram.txt](evidence/telegram.txt) | 4 | Members of a test group and a message sent to it |
+| [evidence/bot.txt](evidence/bot.txt) | 5 | Chat with the bot: `/start`, `/help`, `/menu`, `/scream`, `/whisper`, `/stop`, and the bot console log |

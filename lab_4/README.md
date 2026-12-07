@@ -69,3 +69,7 @@ uv run python -m lab_4.file_client lab_4/README.md
 ```
 
 Both clients take `--host` and `--port` to reach a server on another address, for example `uv run python -m lab_4.echo_client "Hi" --host 192.168.0.10 --port 50007`.
+
+## Evidence
+
+[evidence/run-output.txt](evidence/run-output.txt) has three echo clients served one after another by the same server, a file upload with the saved copy checked by `cmp`, a missing file on the client side, and the logs of both servers.

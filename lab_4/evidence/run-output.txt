@@ -1,0 +1,41 @@
+### Tasks 1-3: echo server and client
+Server: uv run python -m lab_4.echo_server
+
+$ uv run python -m lab_4.echo_client "Hello, server"
+Sent:     Hello, server
+Received: Hello, server
+
+$ uv run python -m lab_4.echo_client "One more message"
+Sent:     One more message
+Received: One more message
+
+$ uv run python -m lab_4.echo_client "Third client"
+Sent:     Third client
+Received: Third client
+
+Server log:
+Echo server is listening on 127.0.0.1:50007, press Ctrl+C to stop
+Connected by 127.0.0.1:55250
+Connected by 127.0.0.1:55264
+Connected by 127.0.0.1:35200
+
+### Tasks 4-5: file transfer
+Server: uv run python -m lab_4.file_server
+
+$ uv run python -m lab_4.file_client lab_4/README.md
+Server replied: OK README.md
+
+$ ls -l lab_4/received/
+total 4
+-rw-r--r-- 1 bury bury 3145 Dec  7 12:18 README.md
+
+$ cmp lab_4/README.md lab_4/received/README.md && echo "The saved file is identical to the sent one."
+The saved file is identical to the sent one.
+
+$ uv run python -m lab_4.file_client pyproject.toml.missing
+File not found: pyproject.toml.missing
+
+Server log:
+Files are saved to lab_4/received
+File server is listening on 127.0.0.1:50008, press Ctrl+C to stop
+127.0.0.1:51390 OK README.md

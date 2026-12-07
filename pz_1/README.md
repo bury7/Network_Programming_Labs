@@ -50,3 +50,7 @@ Build the HTML report and open `htmlcov/index.html` in a browser:
 ```bash
 uv run pytest --cov=lab_4 --cov-report html
 ```
+
+## Evidence
+
+[evidence/coverage.txt](evidence/coverage.txt) is the output of `pytest --cov=lab_4 --cov-report term --cov-report html`: 56 tests passed, 100% coverage. The HTML report is generated into `htmlcov/`, which Git ignores.
