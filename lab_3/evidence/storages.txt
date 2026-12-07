@@ -1,0 +1,304 @@
+### Storage: memory
+
+$ CATALOG_STORAGE=memory uv run flask --app lab_3.app run --port 8013
+
+$ npx newman run lab_3/catalog.postman_collection.json --env-var baseUrl=http://127.0.0.1:8013 --env-var username=<user> --env-var password=<password>
+newman
+
+Product catalog
+
+→ List items
+  GET http://127.0.0.1:8013/items [200 OK, 167B, 83ms]
+  ✓  Status code is 200
+  ✓  Response is a list
+
+→ Create item
+  POST http://127.0.0.1:8013/items [201 CREATED, 247B, 73ms]
+  ✓  Status code is 201
+  ✓  Item is created
+  ✓  Location header points to the item
+
+→ Get item
+  GET http://127.0.0.1:8013/items/1 [200 OK, 222B, 67ms]
+  ✓  Status code is 200
+  ✓  Item ID matches
+
+→ Update item
+  PUT http://127.0.0.1:8013/items/1 [200 OK, 222B, 68ms]
+  ✓  Status code is 200
+  ✓  Item is updated
+
+→ Create invalid item
+  POST http://127.0.0.1:8013/items [400 BAD REQUEST, 230B, 68ms]
+  ✓  Status code is 400
+  ✓  Error is returned
+
+→ Delete item
+  DELETE http://127.0.0.1:8013/items/1 [204 NO CONTENT, 161B, 67ms]
+  ✓  Status code is 204
+
+→ Get deleted item
+  GET http://127.0.0.1:8013/items/1 [404 NOT FOUND, 201B, 70ms]
+  ✓  Status code is 404
+
+→ Replace catalog
+  PUT http://127.0.0.1:8013/items [200 OK, 275B, 66ms]
+  ✓  Status code is 200
+  ✓  Catalog has 2 items
+
+→ Delete all items
+  DELETE http://127.0.0.1:8013/items [204 NO CONTENT, 161B, 68ms]
+  ✓  Status code is 204
+
+→ List items without credentials
+  GET http://127.0.0.1:8013/items [401 UNAUTHORIZED, 267B, 2ms]
+  ✓  Status code is 401
+  ✓  Basic auth is requested
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               10 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               10 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               18 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 772ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 421B (approx)                            │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 63ms [min: 2ms, max: 83ms, s.d.: 20ms] │
+└───────────────────────────────────────────────────────────────┘
+
+$ uv run python -m lab_3.client add T-shirt 499.99 black
+  ID  Name                          Price  Color
+   4  T-shirt                      499.99  black
+
+$ uv run python -m lab_3.client add Cap 199 red
+  ID  Name                          Price  Color
+   5  Cap                          199.00  red
+
+$ uv run python -m lab_3.client list
+  ID  Name                          Price  Color
+   4  T-shirt                      499.99  black
+   5  Cap                          199.00  red
+
+The server was stopped and started again with the same storage:
+
+$ uv run python -m lab_3.client list
+Catalog is empty.
+
+### Storage: file
+
+$ CATALOG_STORAGE=file uv run flask --app lab_3.app add-user tester
+User tester saved to the file storage.
+
+$ CATALOG_STORAGE=file uv run flask --app lab_3.app run --port 8013
+
+$ npx newman run lab_3/catalog.postman_collection.json --env-var baseUrl=http://127.0.0.1:8013 --env-var username=<user> --env-var password=<password>
+newman
+
+Product catalog
+
+→ List items
+  GET http://127.0.0.1:8013/items [200 OK, 167B, 88ms]
+  ✓  Status code is 200
+  ✓  Response is a list
+
+→ Create item
+  POST http://127.0.0.1:8013/items [201 CREATED, 247B, 68ms]
+  ✓  Status code is 201
+  ✓  Item is created
+  ✓  Location header points to the item
+
+→ Get item
+  GET http://127.0.0.1:8013/items/1 [200 OK, 222B, 69ms]
+  ✓  Status code is 200
+  ✓  Item ID matches
+
+→ Update item
+  PUT http://127.0.0.1:8013/items/1 [200 OK, 222B, 70ms]
+  ✓  Status code is 200
+  ✓  Item is updated
+
+→ Create invalid item
+  POST http://127.0.0.1:8013/items [400 BAD REQUEST, 230B, 70ms]
+  ✓  Status code is 400
+  ✓  Error is returned
+
+→ Delete item
+  DELETE http://127.0.0.1:8013/items/1 [204 NO CONTENT, 161B, 68ms]
+  ✓  Status code is 204
+
+→ Get deleted item
+  GET http://127.0.0.1:8013/items/1 [404 NOT FOUND, 201B, 67ms]
+  ✓  Status code is 404
+
+→ Replace catalog
+  PUT http://127.0.0.1:8013/items [200 OK, 275B, 69ms]
+  ✓  Status code is 200
+  ✓  Catalog has 2 items
+
+→ Delete all items
+  DELETE http://127.0.0.1:8013/items [204 NO CONTENT, 161B, 67ms]
+  ✓  Status code is 204
+
+→ List items without credentials
+  GET http://127.0.0.1:8013/items [401 UNAUTHORIZED, 267B, 2ms]
+  ✓  Status code is 401
+  ✓  Basic auth is requested
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               10 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               10 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               18 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 775ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 421B (approx)                            │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 63ms [min: 2ms, max: 88ms, s.d.: 21ms] │
+└───────────────────────────────────────────────────────────────┘
+
+$ uv run python -m lab_3.client add T-shirt 499.99 black
+  ID  Name                          Price  Color
+   4  T-shirt                      499.99  black
+
+$ uv run python -m lab_3.client add Cap 199 red
+  ID  Name                          Price  Color
+   5  Cap                          199.00  red
+
+$ uv run python -m lab_3.client list
+  ID  Name                          Price  Color
+   4  T-shirt                      499.99  black
+   5  Cap                          199.00  red
+
+$ cat lab_3/catalog.json
+{
+  "next_id": 6,
+  "items": [
+    {
+      "id": 4,
+      "name": "T-shirt",
+      "price": 499.99,
+      "color": "black"
+    },
+    {
+      "id": 5,
+      "name": "Cap",
+      "price": 199.0,
+      "color": "red"
+    }
+  ]
+}
+
+### Storage: sqlite
+
+$ CATALOG_STORAGE=sqlite uv run flask --app lab_3.app add-user tester
+User tester saved to the sqlite storage.
+
+$ CATALOG_STORAGE=sqlite uv run flask --app lab_3.app run --port 8013
+
+$ npx newman run lab_3/catalog.postman_collection.json --env-var baseUrl=http://127.0.0.1:8013 --env-var username=<user> --env-var password=<password>
+newman
+
+Product catalog
+
+→ List items
+  GET http://127.0.0.1:8013/items [200 OK, 167B, 84ms]
+  ✓  Status code is 200
+  ✓  Response is a list
+
+→ Create item
+  POST http://127.0.0.1:8013/items [201 CREATED, 247B, 87ms]
+  ✓  Status code is 201
+  ✓  Item is created
+  ✓  Location header points to the item
+
+→ Get item
+  GET http://127.0.0.1:8013/items/8 [200 OK, 222B, 71ms]
+  ✓  Status code is 200
+  ✓  Item ID matches
+
+→ Update item
+  PUT http://127.0.0.1:8013/items/8 [200 OK, 222B, 85ms]
+  ✓  Status code is 200
+  ✓  Item is updated
+
+→ Create invalid item
+  POST http://127.0.0.1:8013/items [400 BAD REQUEST, 230B, 67ms]
+  ✓  Status code is 400
+  ✓  Error is returned
+
+→ Delete item
+  DELETE http://127.0.0.1:8013/items/8 [204 NO CONTENT, 161B, 85ms]
+  ✓  Status code is 204
+
+→ Get deleted item
+  GET http://127.0.0.1:8013/items/8 [404 NOT FOUND, 201B, 66ms]
+  ✓  Status code is 404
+
+→ Replace catalog
+  PUT http://127.0.0.1:8013/items [200 OK, 276B, 86ms]
+  ✓  Status code is 200
+  ✓  Catalog has 2 items
+
+→ Delete all items
+  DELETE http://127.0.0.1:8013/items [204 NO CONTENT, 161B, 79ms]
+  ✓  Status code is 204
+
+→ List items without credentials
+  GET http://127.0.0.1:8013/items [401 UNAUTHORIZED, 267B, 2ms]
+  ✓  Status code is 401
+  ✓  Basic auth is requested
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               10 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               10 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               18 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 846ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 422B (approx)                            │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 71ms [min: 2ms, max: 87ms, s.d.: 24ms] │
+└───────────────────────────────────────────────────────────────┘
+
+$ uv run python -m lab_3.client add T-shirt 499.99 black
+  ID  Name                          Price  Color
+  11  T-shirt                      499.99  black
+
+$ uv run python -m lab_3.client add Cap 199 red
+  ID  Name                          Price  Color
+  12  Cap                          199.00  red
+
+$ uv run python -m lab_3.client list
+  ID  Name                          Price  Color
+  11  T-shirt                      499.99  black
+  12  Cap                          199.00  red
+
+$ sqlite3 lab_3/catalog.db 'SELECT * FROM items;'
+11|T-shirt|499.99|black
+12|Cap|199.0|red
+

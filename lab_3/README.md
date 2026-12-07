@@ -1,5 +1,7 @@
 # Lab 3. REST API design
 
+[![CI](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml/badge.svg)](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml) [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/bury7/Network_Programming_Labs/badges/lab_3.json&label=coverage)](https://github.com/bury7/Network_Programming_Labs/actions/workflows/ci.yml)
+
 A Flask REST API for a shop's product catalog with HTTP Basic authentication, SQLite storage, a Postman collection and a `requests` client.
 
 ## Goal
@@ -26,10 +28,12 @@ References:
 | File | Purpose |
 |---|---|
 | [app.py](app.py) | Flask routes, Basic Auth, input validation and the `add-user` command |
-| [storage.py](storage.py) | `Catalog` and `UserStore` classes over SQLite |
+| [storage.py](storage.py) | Users and catalog storage in three variants: dictionaries, JSON files and SQLite |
+| [tests/](tests) | pytest tests for every storage and for the API with each of them |
 | [catalog.postman_collection.json](catalog.postman_collection.json) | Postman requests and checks for every endpoint |
 | [client.py](client.py) | Command-line client built on `requests` |
 | [evidence/run-output.txt](evidence/run-output.txt) | The Postman collection run and the client output against the same server |
+| [evidence/storages.txt](evidence/storages.txt) | The Postman collection and the client against each storage: dictionary, file and SQLite |
 
 ## Progress
 
@@ -42,7 +46,17 @@ cp -n .env.example .env
 
 ### Tasks 1–5. REST API, authentication and storage
 
-Every product has an `id`, `name`, `price` and `color`. Both the catalog and the users live in the SQLite database `lab_3/catalog.db`; passwords are stored as hashes.
+Every product has an `id`, `name`, `price` and `color`. Passwords are always stored as hashes.
+
+The users and the catalog can be stored in all three ways from the task. The `CATALOG_STORAGE` environment variable picks one, and the API works the same with each:
+
+| `CATALOG_STORAGE` | Level | Users | Catalog |
+|---|---|---|---|
+| `memory` | Easy | Dictionary inside the program, filled from `CATALOG_USERNAME` and `CATALOG_PASSWORD` | Dictionary inside the program, empty after a restart |
+| `file` | Medium | `lab_3/users.json` | `lab_3/catalog.json` |
+| `sqlite` (default) | Hard | Table `users` in `lab_3/catalog.db` | Table `items` in `lab_3/catalog.db` |
+
+The JSON files and the database are ignored by Git.
 
 | Method   | Endpoint      | Action                                 | Success          |
 |----------|---------------|----------------------------------------|------------------|
@@ -56,13 +70,16 @@ Every product has an `id`, `name`, `price` and `color`. Both the catalog and the
 
 `POST` and `PUT` take a product as JSON with all three fields, for example `{"name": "T-shirt", "price": 499.99, "color": "black"}`. Errors come back as JSON, for example `{"error": "Item 42 not found"}`. A request without valid credentials gets `401 Unauthorized`.
 
-1. Create a user. The command asks for the password twice; running it again for the same user changes the password.
+1. Create a user. The command asks for the password twice; running it again for the same user changes the password. It works for the `file` and `sqlite` storage; the `memory` storage takes its user from `CATALOG_USERNAME` and `CATALOG_PASSWORD`.
    ```bash
    uv run flask --app lab_3.app add-user admin
+   CATALOG_STORAGE=file uv run flask --app lab_3.app add-user admin
    ```
 2. Start the server on http://127.0.0.1:8000 and leave it running:
    ```bash
-   uv run python -m lab_3.app
+   uv run python -m lab_3.app                          # SQLite
+   CATALOG_STORAGE=file uv run python -m lab_3.app     # JSON files
+   CATALOG_STORAGE=memory uv run python -m lab_3.app   # dictionaries
    ```
 3. Try it with curl:
    ```bash
@@ -70,6 +87,35 @@ Every product has an `id`, `name`, `price` and `color`. Both the catalog and the
    curl -u admin:password -H "Content-Type: application/json" \
         --data '{"name": "T-shirt", "price": 499.99, "color": "black"}' http://127.0.0.1:8000/items
    ```
+
+4. Run the tests for all three storages:
+   ```bash
+   uv run pytest lab_3
+   ```
+
+The same Postman collection and client were run against each storage, saved in [storages.txt](evidence/storages.txt). With the file storage the products end up in `catalog.json`:
+
+```text
+$ cat lab_3/catalog.json
+{
+  "next_id": 6,
+  "items": [
+    {
+      "id": 4,
+      "name": "T-shirt",
+      "price": 499.99,
+      "color": "black"
+    },
+```
+
+With the dictionary storage the catalog is empty again after a restart:
+
+```text
+The server was stopped and started again with the same storage:
+
+$ uv run python -m lab_3.client list
+Catalog is empty.
+```
 
 ### Task 6. Postman
 
@@ -122,4 +168,4 @@ Error 404: Item 7 not found
 
 ## Conclusions
 
-The web service implements the hard variant of every part: users and the catalog are stored in SQLite, passwords are hashed, and every endpoint answers in JSON with proper status codes. The Postman collection checks all endpoints, including errors and a request without credentials, and passes all 18 assertions. The `requests` client shows that the same API is easy to use from Python code.
+The web service implements every level of the storage tasks: users and the catalog can be kept in dictionaries, in JSON files or in SQLite, chosen with one setting, and the Postman collection passes against each of them. Passwords are hashed, and every endpoint answers in JSON with proper status codes. The Postman collection checks all endpoints, including errors and a request without credentials, and passes all 18 assertions. The `requests` client shows that the same API is easy to use from Python code.
