@@ -105,3 +105,10 @@ def test_stats_several_values(client: FlaskClient) -> None:
     assert data["min"] == 1.0
     assert data["max"] == 4.0
     assert data["variance"] == pytest.approx(5 / 3)
+
+
+@pytest.mark.parametrize("query", ["v=nan", "v=inf", "v=1e308&v=1e308"])
+def test_stats_rejects_non_finite_values(client: FlaskClient, query: str) -> None:
+    resp = client.get(f"/api/stats?{query}")
+    assert resp.status_code == 400
+    assert resp.get_json() == {"error": "Values must be finite numbers"}

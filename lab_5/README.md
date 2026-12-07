@@ -34,7 +34,7 @@ To show: a green run, a run that is red because of coverage, a run that is red b
 | [app/\_\_init\_\_.py](app/__init__.py) | `create_app()` factory used by the tests and by gunicorn |
 | [app/routes.py](app/routes.py) | Blueprint with the routes |
 | [tests/conftest.py](tests/conftest.py) | `client` fixture |
-| [tests/test_routes.py](tests/test_routes.py) | 24 unit tests, 100% line and branch coverage |
+| [tests/test_routes.py](tests/test_routes.py) | 27 unit tests, 100% line and branch coverage |
 | [Dockerfile](Dockerfile) | `python:3.13-slim`, dependencies layer first, gunicorn on port 8000, non-root user |
 | [.dockerignore](.dockerignore) | Keeps tests, caches and reports out of the image |
 | [pyproject.toml](pyproject.toml) | pytest and coverage settings (`source = ["app"]`, `branch = true`), ruff target 3.13 |
@@ -55,7 +55,7 @@ A self-contained Flask project built with the standard `ipaddress` module; it do
 | `GET /health` | `{"status": "ok"}` |
 | `GET /api/subnet?cidr=192.168.1.0/24` | Network, broadcast, netmask, prefix, address and host counts, first and last host; `400` if invalid |
 | `GET /api/ip?address=8.8.8.8` | Version and the private, global, loopback and multicast flags; `400` if invalid |
-| `GET /api/stats?v=1&v=2&v=3` | Count, mean, min, max and sample variance of the values; `400` without values |
+| `GET /api/stats?v=1&v=2&v=3` | Count, mean, min, max and sample variance of the values; `400` without values or for NaN and infinite values |
 
 Local check:
 

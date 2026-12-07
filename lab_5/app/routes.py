@@ -1,4 +1,5 @@
 import ipaddress
+import math
 
 from flask import Blueprint, Response, jsonify, request
 
@@ -66,8 +67,8 @@ def stats() -> tuple[Response, int] | Response:
     if not values:
         return jsonify(error="No values"), 400
     mean = sum(values) / len(values)
-    if len(values) > 1:
-        var = sum((x - mean) ** 2 for x in values) / (len(values) - 1)
-    else:
-        var = 0.0
+    var = sum((x - mean) ** 2 for x in values) / (len(values) - 1) if len(values) > 1 else 0.0
+    # NaN and Infinity are not valid JSON, so such input or overflow is rejected.
+    if not all(math.isfinite(x) for x in (*values, mean, var)):
+        return jsonify(error="Values must be finite numbers"), 400
     return jsonify(count=len(values), mean=mean, min=min(values), max=max(values), variance=var)
