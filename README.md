@@ -43,5 +43,3 @@ uv run python -m lab_4.echo_server
 uv run pytest --cov=lab_4     # Practical work 1
 cd lab_5 && pip install -r requirements-dev.txt && pytest --cov   # Lab 5
 ```
-
-No passwords, tokens or sessions are stored in the repository: the Telegram keys and the bot token live in `.env`, the Telethon login in `lab_1/telegram.session`, and the databases in `*.db` files, all ignored by Git. The CI pipeline publishes to GHCR with the built-in `GITHUB_TOKEN`.
