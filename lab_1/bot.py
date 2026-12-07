@@ -106,8 +106,10 @@ class EchoBot:
         query = update.callback_query
         if query is None or query.data is None:
             return
-        text, markup = MENUS[query.data]
         await query.answer()
+        if query.data not in MENUS:
+            return
+        text, markup = MENUS[query.data]
         await query.edit_message_text(text, parse_mode=ParseMode.HTML, reply_markup=markup)
 
 

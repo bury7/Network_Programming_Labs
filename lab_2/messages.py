@@ -21,12 +21,13 @@ class MessageStore:
             connection.execute(SCHEMA)
 
     def save(self, text: str) -> int:
+        # The file is written first: if it fails, nothing is stored in the database either.
+        with self.text_file.open("a", encoding="utf-8") as file:
+            file.write(f"{text}\n")
         with closing(sqlite3.connect(self.database)) as connection, connection:
             (message_id,) = connection.execute(
                 "INSERT INTO messages (text) VALUES (?) RETURNING id", (text,)
             ).fetchone()
-        with self.text_file.open("a", encoding="utf-8") as file:
-            file.write(f"{text}\n")
         return message_id
 
 
